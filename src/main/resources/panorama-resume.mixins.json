@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "com.szczerbal.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "DefaultOverlayMixin",
+    "DisconnectFromWorld",
+    "FirstTitleScreenInit",
+    "MinecraftPanoramaMixin",
+    "ServersScreensInit",
+    "UpdateResource",
+    "FreezeServerMixin",
+    "PauseFreezeMixin",
+    "SelectWorldGuardMixin",
+    "QuickPlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

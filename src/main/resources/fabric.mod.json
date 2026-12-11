@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "panorama-resume",
+  "version": "${version}",
+  "name": "Panorama Resume",
+  "description": "Panorama Resume replaces the main menu background with a live panorama captured from your last played save. It also adds a seamless Quick Play button that lets you jump straight back into your world.",
+  "authors": [
+    "Dominik (Dominos111G)"
+  ],
+  "contact": {
+    "website": "https://dominik.szczerbal.com",
+    "repo": "https://github.com/dominos111g/PanoramaResume"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/panorama-resume/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.szczerbal.MainHandler"
+    ]
+  },
+  "mixins": [
+    "panorama-resume.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25"
+  }
+}
