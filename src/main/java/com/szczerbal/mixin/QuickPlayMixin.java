@@ -4,6 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.szczerbal.BackgroundWorld;
+import com.szczerbal.PanoramaTracker;
+import com.szczerbal.WorldPreloader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -54,31 +56,20 @@ public abstract class QuickPlayMixin extends Screen {
     private static void openLastWorld() {
         Minecraft mc = Minecraft.getInstance();
 
+        // Świat jeszcze się ładuje w tle: nic nie rób, ekran ładowania i tak jest widoczny
+        if (WorldPreloader.isLoading()) {
+            return;
+        }
+
+        // Świat już żyje w tle: tylko zamknij menu
         if (BackgroundWorld.isFrozen() && mc.level != null && mc.player != null) {
             BackgroundWorld.resume();
+            PanoramaTracker.applyTo(mc.player);
             mc.setScreen(null);
             return;
         }
 
-        try {
-            mc.getLevelSource()
-                    .loadLevelSummaries(mc.getLevelSource().findLevelCandidates())
-                    .thenAccept(levels -> mc.execute(() -> {
-                        levels.stream()
-                                .filter(s -> !s.isDisabled())
-                                .max(Comparator.comparingLong(LevelSummary::getLastPlayed))
-                                .ifPresent(s -> mc.createWorldOpenFlows()
-                                        .openWorld(s.getLevelId(), () -> mc.setScreen(new TitleScreen())));
-                    }))
-                    .exceptionally(e -> {
-                        System.err.println("[PanRes] QuickPlayError: " + e.getMessage());
-                        e.printStackTrace();
-                        return null;
-                    });
-        } catch (Exception e) {
-            System.err.println("[PanRes] QuickPlayError: " + e.getMessage());
-            e.printStackTrace();
-        }
+        // Awaryjnie: zwykłe wczytanie ostatniego świata
+        WorldPreloader.openLastWorld(mc, () -> {}, () -> mc.setScreen(new TitleScreen()));
     }
-
 }

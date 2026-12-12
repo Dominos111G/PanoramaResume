@@ -9,10 +9,11 @@
     "MinecraftPanoramaMixin",
     "ServersScreensInit",
     "UpdateResource",
-    "FreezeServerMixin",
     "PauseFreezeMixin",
     "SelectWorldGuardMixin",
-    "QuickPlayMixin"
+    "QuickPlayMixin",
+    "PreloadTickMixin",
+    "PanoramaTrackMixin"
   ],
   "injectors": {
     "defaultRequire": 0

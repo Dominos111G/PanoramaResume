@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import com.szczerbal.MainHandler;
 import com.szczerbal.OverlayState;
+import com.szczerbal.WorldPreloader;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -29,6 +30,8 @@ public class FirstTitleScreenInit {
          } catch (IOException e) {
             e.printStackTrace();
          }
+
+         WorldPreloader.onFirstTitleScreen();
       }
 
       if (MainHandler.IsPanoramaLoaded) {

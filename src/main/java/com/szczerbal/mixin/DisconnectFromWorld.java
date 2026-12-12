@@ -2,10 +2,8 @@ package com.szczerbal.mixin;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import com.szczerbal.BackgroundWorld;
-import com.szczerbal.MainHandler;
-import com.szczerbal.ModConfig;
-import com.szczerbal.OverlayState;
+
+import com.szczerbal.*;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -48,6 +46,7 @@ public class DisconnectFromWorld {
       if (client.player.isPassenger()) {
          client.player.stopRiding();
       }
+      PanoramaTracker.capturedYaw = client.player.getYRot();
 
       CompletableFuture.delayedExecutor(1L, TimeUnit.MILLISECONDS).execute(() -> client.execute(() -> {
          boolean ok = false;
