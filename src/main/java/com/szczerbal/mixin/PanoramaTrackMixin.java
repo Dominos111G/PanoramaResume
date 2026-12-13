@@ -1,6 +1,8 @@
 package com.szczerbal.mixin;
 
 import java.lang.reflect.Field;
+
+import com.szczerbal.FreeLook;
 import com.szczerbal.PanoramaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Panorama;
@@ -56,6 +58,14 @@ public class PanoramaTrackMixin {
             }
         } catch (Exception e) {
             System.err.println("[MEOW ] PanoramaTrack error: " + e.getMessage());
+        }
+    }
+
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true, require = 0)
+    private void freeLookHead(GuiGraphicsExtractor graphics, int width, int height, boolean shouldSpin, CallbackInfo ci) {
+        if (FreeLook.active) {
+            FreeLook.update();
+            ci.cancel();
         }
     }
 }

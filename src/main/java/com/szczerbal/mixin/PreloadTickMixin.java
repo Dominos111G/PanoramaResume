@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class PreloadTickMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void preloadTick(CallbackInfo ci) {
+        com.szczerbal.FreeLook.update();
         try {
             WorldPreloader.tick();
         } catch (Exception e) {

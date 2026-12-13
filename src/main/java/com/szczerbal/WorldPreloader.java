@@ -16,6 +16,9 @@ public final class WorldPreloader {
     private static volatile Phase phase = Phase.IDLE;
     private static boolean started = false;
     private static int ticks = 0;
+    private static boolean holdCover = false;
+    private static float coverAlpha = 0.0F;
+    private static long coverLastNs = 0L;
 
     private WorldPreloader() {}
 
@@ -27,6 +30,8 @@ public final class WorldPreloader {
     public static void onFirstTitleScreen() {
         if (!ENABLED || started) return;
         started = true;
+        holdCover = true;
+        coverAlpha = 1.0F;
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             System.out.println("[MEOW ] Preload start");
@@ -41,11 +46,13 @@ public final class WorldPreloader {
 
     public static void cancel() {
         phase = Phase.IDLE;
+        holdCover = false;
     }
 
     /** Wołane co tick klienta. Gdy świat jest wczytany i ekran ładowania zniknął, zamraża świat. */
     public static void tick() {
         if (phase != Phase.LOADING) return;
+        holdCover = false;
         Minecraft mc = Minecraft.getInstance();
 
         if (++ticks > TIMEOUT_TICKS) {
@@ -87,5 +94,17 @@ public final class WorldPreloader {
             System.err.println("[MEOW ] OpenLastWorldError: " + e.getMessage());
             onNothingToOpen.run();
         }
+    }
+
+    public static float updateCover() {
+        long now = System.nanoTime();
+        if (holdCover) {
+            coverAlpha = 1.0F;
+        } else if (coverAlpha > 0.0F) {
+            float dt = Math.min((now - coverLastNs) / 1.0e9F, 0.1F);
+            coverAlpha = Math.max(0.0F, coverAlpha - dt * 0.8F); // zanika około 1,2 s
+        }
+        coverLastNs = now;
+        return coverAlpha;
     }
 }
