@@ -2,7 +2,6 @@ package com.szczerbal.mixin;
 
 import com.szczerbal.BackgroundWorld;
 import com.szczerbal.FreeLook;
-import com.szczerbal.PanoramaTracker;
 import com.szczerbal.WorldPreloader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -102,11 +101,7 @@ public abstract class QuickPlayMixin extends Screen {
         }
 
         if (BackgroundWorld.isFrozen() && mc.level != null && mc.player != null) {
-            boolean keepLook = FreeLook.used;
             BackgroundWorld.resume();
-            if (!keepLook) {
-                PanoramaTracker.applyTo(mc.player);
-            }
             mc.setScreen(null);
             return;
         }

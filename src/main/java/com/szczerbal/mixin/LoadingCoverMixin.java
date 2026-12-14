@@ -19,6 +19,7 @@ public class LoadingCoverMixin {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"), require = 0)
     private void drawCover(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        com.szczerbal.FreeLook.update();
         float a = WorldPreloader.updateCover();
         if (a <= 0.0F) return;
         Screen self = (Screen) (Object) this;

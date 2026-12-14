@@ -1,15 +1,9 @@
 package com.szczerbal.mixin;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-
-import com.szczerbal.*;
-import net.minecraft.client.CameraType;
+import com.szczerbal.BackgroundWorld;
+import com.szczerbal.ModConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,7 +16,6 @@ public class DisconnectFromWorld {
    private void disconnectFromWorld(CallbackInfo ci) {
       Minecraft client = Minecraft.getInstance();
 
-      // Rozłączenie wywołane przez nas (release) albo zamykanie zamrożonego świata
       if (BackgroundWorld.consumeBypass()) {
          return;
       }
@@ -31,45 +24,17 @@ public class DisconnectFromWorld {
          return;
       }
       if (ModConfig.isLocked || client.player == null || client.level == null || !client.isLocalServer()) {
-         return; // multiplayer i zablokowany tryb: zachowanie zwykłe
+         return;
       }
 
-      MainHandler.IsPanoramaLoaded = false;
-      OverlayState.fadeIn();
       ci.cancel();
-      client.setScreenAndShow(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
-
-      CameraType originalCamera = client.options.getCameraType();
-      if (!originalCamera.isFirstPerson()) {
-         client.options.setCameraType(CameraType.FIRST_PERSON);
-      }
-      if (client.player.isPassenger()) {
-         client.player.stopRiding();
-      }
-      PanoramaTracker.capturedYaw = client.player.getYRot();
-
-      CompletableFuture.delayedExecutor(1L, TimeUnit.MILLISECONDS).execute(() -> client.execute(() -> {
-         boolean ok = false;
-         try {
-            client.grabPanoramixScreenshot(MainHandler.getPanoramaFolder(""));
-            ok = true;
-         } catch (Exception e) {
-            System.err.println("[PanRes] CaptureError: " + e.getMessage());
-         } finally {
-            client.options.setCameraType(originalCamera);
+      client.execute(() -> {
+         if (client.level == null || client.player == null) return;
+         if (client.player.isPassenger()) {
+            client.player.stopRiding();
          }
-
-         if (ok && client.level != null && client.player != null) {
-            BackgroundWorld.freeze();
-            client.setScreen(new TitleScreen());
-         } else {
-            // Zabezpieczenie: przy błędzie zwykłe rozłączenie z zapisem
-            try {
-               client.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
-            } catch (Exception e) {
-               System.err.println("[PanRes] DisconnectError: " + e.getMessage());
-            }
-         }
-      }));
+         BackgroundWorld.freeze();
+         client.setScreen(new TitleScreen());
+      });
    }
 }

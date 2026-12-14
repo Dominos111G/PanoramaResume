@@ -7,15 +7,27 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.world.level.storage.LevelSummary;
 
 public final class WorldPreloader {
-    /** Ustaw false, żeby wyłączyć ładowanie świata przy starcie gry. */
     public static final boolean ENABLED = true;
-    private static final int TIMEOUT_TICKS = 20 * 180; // 3 minuty
+    /** Czekaj na chunki zgodnie z ustawieniem zasięgu renderowania przed zamrożeniem. */
+    public static final boolean CHUNK_WARMUP = true;
 
-    private enum Phase { IDLE, LOADING, DONE }
+    private static final int LOAD_TIMEOUT_TICKS = 20 * 180;
+    private static final int WARMUP_MIN_TICKS = 20 * 2;
+    private static final int WARMUP_MAX_TICKS = 20 * 12;
+    private static final int WARMUP_STABLE_TICKS = 20 * 2;
+    private static final double CHUNK_FRACTION = 0.85;
+
+    private enum Phase { IDLE, LOADING, WARMING, DONE }
 
     private static volatile Phase phase = Phase.IDLE;
     private static boolean started = false;
     private static int ticks = 0;
+
+    private static int warmTicks = 0;
+    private static int stableTicks = 0;
+    private static int lastLoaded = -1;
+    private static float startHealth = 0.0F;
+
     private static boolean holdCover = false;
     private static float coverAlpha = 0.0F;
     private static long coverLastNs = 0L;
@@ -23,10 +35,9 @@ public final class WorldPreloader {
     private WorldPreloader() {}
 
     public static boolean isLoading() {
-        return phase == Phase.LOADING;
+        return phase == Phase.LOADING || phase == Phase.WARMING;
     }
 
-    /** Wołane raz, przy pierwszym ekranie tytułowym. */
     public static void onFirstTitleScreen() {
         if (!ENABLED || started) return;
         started = true;
@@ -47,30 +58,125 @@ public final class WorldPreloader {
     public static void cancel() {
         phase = Phase.IDLE;
         holdCover = false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.screen instanceof WarmupScreen) {
+            mc.setScreen(null);
+        }
     }
 
-    /** Wołane co tick klienta. Gdy świat jest wczytany i ekran ładowania zniknął, zamraża świat. */
     public static void tick() {
-        if (phase != Phase.LOADING) return;
-        holdCover = false;
+        if (phase == Phase.IDLE || phase == Phase.DONE) return;
         Minecraft mc = Minecraft.getInstance();
 
-        if (++ticks > TIMEOUT_TICKS) {
-            System.err.println("[MEOW ] Preload timeout");
-            cancel(); // świat dokończy ładowanie normalnie, gracz po prostu w nim wyląduje
+        if (phase == Phase.LOADING) {
+            if (++ticks > LOAD_TIMEOUT_TICKS) {
+                System.err.println("[MEOW ] Preload timeout");
+                cancel();
+                return;
+            }
+            if (mc.level != null && mc.player != null && mc.screen == null) {
+                if (CHUNK_WARMUP) {
+                    beginWarmup(mc);
+                } else {
+                    finish(mc);
+                }
+            }
             return;
         }
 
-        if (mc.level != null && mc.player != null && mc.screen == null) {
-            phase = Phase.DONE;
-            PanoramaTracker.capturedYaw = mc.player.getYRot();
-            BackgroundWorld.freeze();
-            mc.setScreen(new TitleScreen());
-            System.out.println("[MEOW ] Preload done, world frozen");
+        // WARMING
+        if (mc.level == null || mc.player == null || !(mc.screen instanceof WarmupScreen)) {
+            System.err.println("[MEOW ] Warmup interrupted");
+            cancel();
+            return;
+        }
+
+        warmTicks++;
+        boolean ready = false;
+
+        // Zabezpieczenie: jeśli gracz dostanie obrażenia, zamroź od razu
+        if (mc.player.getHealth() < startHealth - 0.01F) {
+            System.out.println("[MEOW ] Warmup: player hurt, freezing now");
+            ready = true;
+        }
+
+        int renderDistance = invokeInt(mc.options, "getEffectiveRenderDistance");
+        int loaded = invokeInt(mc.level.getChunkSource(), "getLoadedChunksCount");
+
+        if (!ready) {
+            if (warmTicks >= WARMUP_MAX_TICKS) {
+                ready = true;
+            } else if (warmTicks >= WARMUP_MIN_TICKS) {
+                if (loaded >= 0 && renderDistance > 0) {
+                    int side = 2 * renderDistance + 1;
+                    int expected = side * side;
+                    if (loaded >= expected * CHUNK_FRACTION) {
+                        ready = true;
+                    } else {
+                        if (loaded == lastLoaded) {
+                            stableTicks++;
+                        } else {
+                            stableTicks = 0;
+                        }
+                        if (stableTicks >= WARMUP_STABLE_TICKS && loaded > 0) {
+                            ready = true;
+                        }
+                    }
+                    if (warmTicks % 20 == 0) {
+                        System.out.println("[MEOW ] Warmup chunks " + loaded + "/" + expected);
+                    }
+                } else if (warmTicks >= WARMUP_MIN_TICKS * 2) {
+                    ready = true; // brak API do sprawdzenia chunków: stały czas
+                }
+            }
+        }
+        lastLoaded = loaded;
+
+        if (ready) {
+            finish(mc);
         }
     }
 
-    /** Wspólne otwieranie ostatnio granego świata (używa tego też Quick Play). */
+    private static void beginWarmup(Minecraft mc) {
+        phase = Phase.WARMING;
+        warmTicks = 0;
+        stableTicks = 0;
+        lastLoaded = -1;
+        startHealth = mc.player.getHealth();
+        mc.setScreen(new WarmupScreen());
+        System.out.println("[MEOW ] Warmup start");
+    }
+
+    private static void finish(Minecraft mc) {
+        holdCover = false;
+        phase = Phase.DONE;
+        BackgroundWorld.freeze();
+        mc.setScreen(new TitleScreen());
+        System.out.println("[MEOW ] Preload done, world frozen");
+    }
+
+    private static int invokeInt(Object target, String name) {
+        if (target == null) return -1;
+        try {
+            Object r = target.getClass().getMethod(name).invoke(target);
+            if (r instanceof Number n) return n.intValue();
+        } catch (Throwable ignored) {
+        }
+        return -1;
+    }
+
+    public static float updateCover() {
+        long now = System.nanoTime();
+        if (holdCover) {
+            coverAlpha = 1.0F;
+        } else if (coverAlpha > 0.0F) {
+            float dt = Math.min((now - coverLastNs) / 1.0e9F, 0.1F);
+            coverAlpha = Math.max(0.0F, coverAlpha - dt * 0.8F);
+        }
+        coverLastNs = now;
+        return coverAlpha;
+    }
+
     public static void openLastWorld(Minecraft mc, Runnable onNothingToOpen, Runnable onFail) {
         try {
             mc.getLevelSource()
@@ -94,17 +200,5 @@ public final class WorldPreloader {
             System.err.println("[MEOW ] OpenLastWorldError: " + e.getMessage());
             onNothingToOpen.run();
         }
-    }
-
-    public static float updateCover() {
-        long now = System.nanoTime();
-        if (holdCover) {
-            coverAlpha = 1.0F;
-        } else if (coverAlpha > 0.0F) {
-            float dt = Math.min((now - coverLastNs) / 1.0e9F, 0.1F);
-            coverAlpha = Math.max(0.0F, coverAlpha - dt * 0.8F); // zanika około 1,2 s
-        }
-        coverLastNs = now;
-        return coverAlpha;
     }
 }
