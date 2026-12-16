@@ -1,0 +1,17 @@
+{
+  "panorama-resume.consent.title": "Panorama Resume",
+  "panorama-resume.consent.message": "¿Permites que Panorama Resume abra automáticamente en segundo plano tu mundo para un jugador más reciente al iniciar Minecraft? El mundo permanece en tu dispositivo; no se envían datos.",
+  "panorama-resume.consent.accept": "Permitir",
+  "panorama-resume.consent.decline": "Ahora no",
+  "panorama-resume.settings": "Ajustes",
+  "panorama-resume.settings.tooltip": "Configurar Panorama Resume",
+  "panorama-resume.settings.title": "Ajustes de Panorama Resume",
+  "panorama-resume.settings.description": "Al activar esta opción, se carga automáticamente en segundo plano tu mundo para un jugador más reciente y permanece abierto detrás del menú principal. Al desactivarla, el menú funciona con normalidad.",
+  "panorama-resume.settings.enabled": "Mundo en segundo plano: ACTIVADO",
+  "panorama-resume.settings.disabled": "Mundo en segundo plano: DESACTIVADO",
+  "panorama-resume.quick-play": "Partida rápida",
+  "panorama-resume.quick-play.tooltip": "Cargar el mundo para un jugador al que jugaste más recientemente",
+  "panorama-resume.look": "Vista",
+  "panorama-resume.look.off.tooltip": "Vista libre: mueve el ratón hacia los bordes de la pantalla",
+  "panorama-resume.look.on.tooltip": "La vista libre está activada (haz clic para desactivarla)"
+}

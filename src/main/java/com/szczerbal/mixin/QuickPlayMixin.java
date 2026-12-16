@@ -2,6 +2,8 @@ package com.szczerbal.mixin;
 
 import com.szczerbal.BackgroundWorld;
 import com.szczerbal.FreeLook;
+import com.szczerbal.ModConfig;
+import com.szczerbal.ModSettingsScreen;
 import com.szczerbal.WorldPreloader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -22,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class QuickPlayMixin extends Screen {
     @Unique private static final Identifier EYE_OFF = Identifier.fromNamespaceAndPath("panorama-resume", "eye_off");
     @Unique private static final Identifier EYE_ON = Identifier.fromNamespaceAndPath("panorama-resume", "eye_on");
+    @Unique private static final Identifier GEAR = Identifier.fromNamespaceAndPath("panorama-resume", "gear");
     @Unique private static final int ICON_SIZE = 16; // rozmiar Twoich PNG
     @Unique private AbstractWidget lookOff;
     @Unique private AbstractWidget lookOn;
@@ -50,30 +53,58 @@ public abstract class QuickPlayMixin extends Screen {
         int y = singleplayer.getY() - 24;
         int width = singleplayer.getWidth();
         boolean showLook = BackgroundWorld.isFrozen(); // Look tylko gdy świat czeka w tle
-        int quickWidth = showLook ? width - 24 : width;
+        int eyeWidth = showLook ? 20 : 0;
+        int gearWidth = 20;
+        int gap = 2;
+        int quickWidth = width - eyeWidth - gearWidth - gap * (showLook ? 2 : 1);
 
-        Button quickPlay = Button.builder(Component.literal("Quick Play"), btn -> openLastWorld())
+        Button settings = SpriteIconButton.builder(
+                        Component.translatable("panorama-resume.settings"),
+                        btn -> openSettings(),
+                        true
+                )
+                .width(20)
+                .sprite(GEAR, ICON_SIZE, ICON_SIZE)
+                .build();
+        this.addRenderableWidget(settings);
+        settings.setPosition(x, y);
+        settings.setTooltip(Tooltip.create(Component.translatable("panorama-resume.settings.tooltip")));
+
+        int quickPlayX = x + gearWidth + gap;
+        Button quickPlay = Button.builder(
+                        Component.translatable("panorama-resume.quick-play"),
+                        btn -> openLastWorld()
+                )
                 .bounds(x, y, quickWidth, 20)
-                .tooltip(Tooltip.create(Component.literal("Loads the most recent save (the one containing the panorama)")))
+                .tooltip(Tooltip.create(Component.translatable("panorama-resume.quick-play.tooltip")))
                 .build();
         this.addRenderableWidget(quickPlay);
+        quickPlay.setPosition(quickPlayX, y);
 
         if (showLook) {
-            int lookX = x + width - 20;
+            int lookX = quickPlayX + quickWidth + gap;
 
-            lookOff = SpriteIconButton.builder(Component.literal("Look"), btn -> toggleLook(), true)
+            lookOff = SpriteIconButton.builder(
+                            Component.translatable("panorama-resume.look"),
+                            btn -> toggleLook(),
+                            true
+                    )
                     .width(20)
                     .sprite(EYE_OFF, ICON_SIZE, ICON_SIZE)
                     .build();
             lookOff.setPosition(lookX, y);
-            lookOff.setTooltip(Tooltip.create(Component.literal("Free look: move the mouse to the screen edges")));
+            lookOff.setTooltip(Tooltip.create(Component.translatable("panorama-resume.look.off.tooltip")));
 
-            lookOn = SpriteIconButton.builder(Component.literal("Look"), btn -> toggleLook(), true)
+            lookOn = SpriteIconButton.builder(
+                            Component.translatable("panorama-resume.look"),
+                            btn -> toggleLook(),
+                            true
+                    )
                     .width(20)
                     .sprite(EYE_ON, ICON_SIZE, ICON_SIZE)
                     .build();
             lookOn.setPosition(lookX, y);
-            lookOn.setTooltip(Tooltip.create(Component.literal("Free look: on (click to turn off)")));
+            lookOn.setTooltip(Tooltip.create(Component.translatable("panorama-resume.look.on.tooltip")));
 
             this.addRenderableWidget(lookOff);
             this.addRenderableWidget(lookOn);
@@ -91,6 +122,11 @@ public abstract class QuickPlayMixin extends Screen {
     private void updateLookIcons() {
         if (lookOff != null) lookOff.visible = !FreeLook.active;
         if (lookOn != null) lookOn.visible = FreeLook.active;
+    }
+
+    @Unique
+    private void openSettings() {
+        Minecraft.getInstance().setScreen(new ModSettingsScreen(this));
     }
 
     private static void openLastWorld() {

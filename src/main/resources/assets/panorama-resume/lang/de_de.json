@@ -1,0 +1,17 @@
+{
+  "panorama-resume.consent.title": "Panorama Resume",
+  "panorama-resume.consent.message": "Darf Panorama Resume beim Start von Minecraft automatisch deine zuletzt gespielte Einzelspielerwelt im Hintergrund öffnen? Die Welt bleibt auf deinem Gerät; es werden keine Daten übertragen.",
+  "panorama-resume.consent.accept": "Erlauben",
+  "panorama-resume.consent.decline": "Nicht jetzt",
+  "panorama-resume.settings": "Einstellungen",
+  "panorama-resume.settings.tooltip": "Panorama Resume konfigurieren",
+  "panorama-resume.settings.title": "Panorama-Resume-Einstellungen",
+  "panorama-resume.settings.description": "Wenn diese Funktion aktiviert ist, wird deine zuletzt gespielte Einzelspielerwelt automatisch geladen und bleibt hinter dem Hauptmenü geöffnet. Wenn sie deaktiviert ist, verhält sich das Hauptmenü wie gewohnt.",
+  "panorama-resume.settings.enabled": "Hintergrundwelt: AN",
+  "panorama-resume.settings.disabled": "Hintergrundwelt: AUS",
+  "panorama-resume.quick-play": "Schnellstart",
+  "panorama-resume.quick-play.tooltip": "Zuletzt gespielte Einzelspielerwelt laden",
+  "panorama-resume.look": "Ansicht",
+  "panorama-resume.look.off.tooltip": "Freie Sicht: Bewege die Maus an den Bildschirmrand",
+  "panorama-resume.look.on.tooltip": "Freie Sicht ist aktiviert (zum Deaktivieren klicken)"
+}

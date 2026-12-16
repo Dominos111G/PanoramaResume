@@ -2,12 +2,14 @@ package com.szczerbal;
 
 import java.util.Comparator;
 import java.util.Optional;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelSummary;
 
 public final class WorldPreloader {
-    public static final boolean ENABLED = true;
     /** Czekaj na chunki zgodnie z ustawieniem zasięgu renderowania przed zamrożeniem. */
     public static final boolean CHUNK_WARMUP = true;
 
@@ -39,8 +41,18 @@ public final class WorldPreloader {
     }
 
     public static void onFirstTitleScreen() {
-        if (!ENABLED || started) return;
+        if (started) return;
         started = true;
+        Minecraft mc = Minecraft.getInstance();
+        if (!ModConfig.hasAnsweredConsent) {
+            showConsentScreen(mc);
+        } else if (ModConfig.backgroundWorldEnabled) {
+            startPreload();
+        }
+    }
+
+    public static void startPreload() {
+        if (!ModConfig.backgroundWorldEnabled || isLoading() || BackgroundWorld.isFrozen()) return;
         holdCover = true;
         coverAlpha = 1.0F;
         Minecraft mc = Minecraft.getInstance();
@@ -53,6 +65,23 @@ public final class WorldPreloader {
                 mc.setScreen(new TitleScreen());
             });
         });
+    }
+
+    private static void showConsentScreen(Minecraft mc) {
+        BooleanConsumer callback = accepted -> {
+            ModConfig.setBackgroundWorldEnabled(accepted);
+            mc.setScreen(new TitleScreen());
+            if (accepted) {
+                startPreload();
+            }
+        };
+        mc.setScreen(new ConfirmScreen(
+                callback,
+                Component.translatable("panorama-resume.consent.title"),
+                Component.translatable("panorama-resume.consent.message"),
+                Component.translatable("panorama-resume.consent.accept"),
+                Component.translatable("panorama-resume.consent.decline")
+        ));
     }
 
     public static void cancel() {

@@ -1,0 +1,17 @@
+{
+  "panorama-resume.consent.title": "Panorama Resume",
+  "panorama-resume.consent.message": "Czy zezwalasz Panorama Resume na automatyczne otwieranie ostatnio używanego świata jednoosobowego w tle przy uruchomieniu Minecrafta? Świat pozostaje na Twoim urządzeniu; żadne dane nie są wysyłane.",
+  "panorama-resume.consent.accept": "Zezwól",
+  "panorama-resume.consent.decline": "Nie teraz",
+  "panorama-resume.settings": "Ustawienia",
+  "panorama-resume.settings.tooltip": "Konfiguruj Panorama Resume",
+  "panorama-resume.settings.title": "Ustawienia Panorama Resume",
+  "panorama-resume.settings.description": "Po włączeniu ostatnio używany świat jednoosobowy jest automatycznie wczytywany i pozostaje otwarty w tle menu głównego. Po wyłączeniu menu działa normalnie.",
+  "panorama-resume.settings.enabled": "Świat w tle: WŁ.",
+  "panorama-resume.settings.disabled": "Świat w tle: WYŁ.",
+  "panorama-resume.quick-play": "Szybka gra",
+  "panorama-resume.quick-play.tooltip": "Wczytaj ostatnio używany świat jednoosobowy",
+  "panorama-resume.look": "Widok",
+  "panorama-resume.look.off.tooltip": "Swobodny widok: przesuń kursor do krawędzi ekranu",
+  "panorama-resume.look.on.tooltip": "Swobodny widok jest włączony (kliknij, aby wyłączyć)"
+}

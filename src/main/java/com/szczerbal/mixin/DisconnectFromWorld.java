@@ -23,7 +23,7 @@ public class DisconnectFromWorld {
          BackgroundWorld.reset();
          return;
       }
-      if (ModConfig.isLocked || client.player == null || client.level == null || !client.isLocalServer()) {
+      if (!ModConfig.backgroundWorldEnabled || ModConfig.isLocked || client.player == null || client.level == null || !client.isLocalServer()) {
          return;
       }
 

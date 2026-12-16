@@ -1,0 +1,17 @@
+{
+  "panorama-resume.consent.title": "Panorama Resume",
+  "panorama-resume.consent.message": "Allow Panorama Resume to automatically open your most recently played singleplayer world in the background when Minecraft starts? The world stays on your device; no data is sent anywhere.",
+  "panorama-resume.consent.accept": "Allow",
+  "panorama-resume.consent.decline": "Not now",
+  "panorama-resume.settings": "Settings",
+  "panorama-resume.settings.tooltip": "Configure Panorama Resume",
+  "panorama-resume.settings.title": "Panorama Resume settings",
+  "panorama-resume.settings.description": "When enabled, your most recently played singleplayer world loads automatically and stays open behind the title menu. When disabled, the title menu behaves normally.",
+  "panorama-resume.settings.enabled": "Background world: ON",
+  "panorama-resume.settings.disabled": "Background world: OFF",
+  "panorama-resume.quick-play": "Quick Play",
+  "panorama-resume.quick-play.tooltip": "Load your most recently played single-player world",
+  "panorama-resume.look": "Look",
+  "panorama-resume.look.off.tooltip": "Free look: move your mouse to the screen edges",
+  "panorama-resume.look.on.tooltip": "Free look is on (click to turn it off)"
+}
