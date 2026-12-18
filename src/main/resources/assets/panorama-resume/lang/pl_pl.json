@@ -13,5 +13,9 @@
   "panorama-resume.quick-play.tooltip": "Wczytaj ostatnio używany świat jednoosobowy",
   "panorama-resume.look": "Widok",
   "panorama-resume.look.off.tooltip": "Swobodny widok: przesuń kursor do krawędzi ekranu",
-  "panorama-resume.look.on.tooltip": "Swobodny widok jest włączony (kliknij, aby wyłączyć)"
+  "panorama-resume.look.on.tooltip": "Swobodny widok jest włączony (kliknij, aby wyłączyć)",
+  "panorama-resume.loading.title": "Powrót do Twojego świata",
+  "panorama-resume.loading.subtitle": "Przygotowywanie ostatnio używanego świata...",
+  "panorama-resume.loading.warming": "Dopracowywanie widoku...",
+  "panorama-resume.loading.footer": "Panorama Resume  |  Wczytywanie lokalne"
 }

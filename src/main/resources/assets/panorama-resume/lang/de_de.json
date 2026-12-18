@@ -13,5 +13,9 @@
   "panorama-resume.quick-play.tooltip": "Zuletzt gespielte Einzelspielerwelt laden",
   "panorama-resume.look": "Ansicht",
   "panorama-resume.look.off.tooltip": "Freie Sicht: Bewege die Maus an den Bildschirmrand",
-  "panorama-resume.look.on.tooltip": "Freie Sicht ist aktiviert (zum Deaktivieren klicken)"
+  "panorama-resume.look.on.tooltip": "Freie Sicht ist aktiviert (zum Deaktivieren klicken)",
+  "panorama-resume.loading.title": "Zurück zu deiner Welt",
+  "panorama-resume.loading.subtitle": "Deine zuletzt gespielte Welt wird vorbereitet...",
+  "panorama-resume.loading.warming": "Ansicht wird fertiggestellt...",
+  "panorama-resume.loading.footer": "Panorama Resume  |  Lokales Laden"
 }

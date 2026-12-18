@@ -8,3 +8,5 @@ Instead of looking at the generic vanilla panorama every time you open Minecraft
 - Last-Save Panorama: Automatically replaces the default main menu background with a panorama from your most recently played world.
 - Instant Quick Play: Adds a dedicated Quick Play button on the title screen that transitions seamlessly into your last save without showing a loading screen.
 - Lightweight & Client-Side: Built with minimal overhead and works purely on the client side without modifying your world saves.
+
+When automatically opening the background world, Panorama Resume covers Minecraft's world-loading visuals with an animated branded screen, then fades into the menu. The world can only be opened after Minecraft has initialized its client and resource packs, so this cannot run behind the initial Mojang startup splash.

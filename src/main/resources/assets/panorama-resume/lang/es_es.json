@@ -13,5 +13,9 @@
   "panorama-resume.quick-play.tooltip": "Cargar el mundo para un jugador al que jugaste más recientemente",
   "panorama-resume.look": "Vista",
   "panorama-resume.look.off.tooltip": "Vista libre: mueve el ratón hacia los bordes de la pantalla",
-  "panorama-resume.look.on.tooltip": "La vista libre está activada (haz clic para desactivarla)"
+  "panorama-resume.look.on.tooltip": "La vista libre está activada (haz clic para desactivarla)",
+  "panorama-resume.loading.title": "Volviendo a tu mundo",
+  "panorama-resume.loading.subtitle": "Preparando tu mundo más reciente...",
+  "panorama-resume.loading.warming": "Preparando la vista...",
+  "panorama-resume.loading.footer": "Panorama Resume  |  Carga local"
 }

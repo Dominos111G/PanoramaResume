@@ -13,5 +13,9 @@
   "panorama-resume.quick-play.tooltip": "Load your most recently played single-player world",
   "panorama-resume.look": "Look",
   "panorama-resume.look.off.tooltip": "Free look: move your mouse to the edges of the screen",
-  "panorama-resume.look.on.tooltip": "Free look is on (click to turn it off)"
+  "panorama-resume.look.on.tooltip": "Free look is on (click to turn it off)",
+  "panorama-resume.loading.title": "Returning to your world",
+  "panorama-resume.loading.subtitle": "Preparing your most recent world...",
+  "panorama-resume.loading.warming": "Finishing the view...",
+  "panorama-resume.loading.footer": "Panorama Resume  |  Loading locally"
 }

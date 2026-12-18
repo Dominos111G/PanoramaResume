@@ -11,6 +11,7 @@
     "PauseFreezeMixin",
     "SelectWorldGuardMixin",
     "LoadingCoverMixin",
+    "LoadingScreensCoverMixin",
     "HidePanoramaMixin"
   ],
   "injectors": {

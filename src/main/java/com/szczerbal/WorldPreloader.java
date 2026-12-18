@@ -40,6 +40,10 @@ public final class WorldPreloader {
         return phase == Phase.LOADING || phase == Phase.WARMING;
     }
 
+    public static boolean isWarmingUp() {
+        return phase == Phase.WARMING;
+    }
+
     public static void onFirstTitleScreen() {
         if (started) return;
         started = true;
@@ -99,7 +103,7 @@ public final class WorldPreloader {
 
         if (phase == Phase.LOADING) {
             if (++ticks > LOAD_TIMEOUT_TICKS) {
-                System.err.println("[MEOW ] Preload timeout");
+                System.err.println("[PanRes] Preload timeout");
                 cancel();
                 return;
             }
@@ -115,7 +119,7 @@ public final class WorldPreloader {
 
         // WARMING
         if (mc.level == null || mc.player == null || !(mc.screen instanceof WarmupScreen)) {
-            System.err.println("[MEOW ] Warmup interrupted");
+            System.err.println("[PanRes] Warmup interrupted");
             cancel();
             return;
         }
@@ -125,7 +129,7 @@ public final class WorldPreloader {
 
         // Zabezpieczenie: jeśli gracz dostanie obrażenia, zamroź od razu
         if (mc.player.getHealth() < startHealth - 0.01F) {
-            System.out.println("[MEOW ] Warmup: player hurt, freezing now");
+            System.out.println("[PanRes] Warmup: player hurt, freezing now");
             ready = true;
         }
 
@@ -152,7 +156,7 @@ public final class WorldPreloader {
                         }
                     }
                     if (warmTicks % 20 == 0) {
-                        System.out.println("[MEOW ] Warmup chunks " + loaded + "/" + expected);
+                        System.out.println("[PanRes] Warmup chunks " + loaded + "/" + expected);
                     }
                 } else if (warmTicks >= WARMUP_MIN_TICKS * 2) {
                     ready = true; // brak API do sprawdzenia chunków: stały czas
@@ -173,7 +177,7 @@ public final class WorldPreloader {
         lastLoaded = -1;
         startHealth = mc.player.getHealth();
         mc.setScreen(new WarmupScreen());
-        System.out.println("[MEOW ] Warmup start");
+        System.out.println("[PanRes] Warmup start");
     }
 
     private static void finish(Minecraft mc) {
@@ -221,12 +225,12 @@ public final class WorldPreloader {
                         mc.createWorldOpenFlows().openWorld(last.get().getLevelId(), onFail);
                     }))
                     .exceptionally(e -> {
-                        System.err.println("[MEOW ] OpenLastWorldError: " + e.getMessage());
+                        System.err.println("[PanRes] OpenLastWorldError: " + e.getMessage());
                         mc.execute(onNothingToOpen);
                         return null;
                     });
         } catch (Exception e) {
-            System.err.println("[MEOW ] OpenLastWorldError: " + e.getMessage());
+            System.err.println("[PanRes] OpenLastWorldError: " + e.getMessage());
             onNothingToOpen.run();
         }
     }
